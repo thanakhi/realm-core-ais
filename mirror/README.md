@@ -57,7 +57,7 @@ Tab-separated, one row per file:
 | `sha256` | SHA-256 of the downloaded file |
 | `source_last_modified` | `Last-Modified` header of the source |
 | `downloaded_utc` | when the download finished |
-| `status` | `ok` = in the release; `dead:<HTTP code>` = the source could not be fetched; `removed-from-release:<date>:<decision id>` = downloaded and verified, then taken out of the release |
+| `status` | `ok` = in the release; `dead:<HTTP code>` = the source could not be fetched; `removed-from-release:<date>` = downloaded and verified, then taken out of the release on that date |
 | `origin` | `ticket` = requested explicitly, `cmake-target-map` = added because the cmake target map can request it |
 
 ## How the files were checked
@@ -67,14 +67,18 @@ Each file was downloaded with `curl`, compared against the source
 Nothing was extracted or executed. The MD5 of each toolchain archive matches
 the `_TOOLCHAIN_MD5` pinned in its `tools/cmake/*.toolchain.cmake` file.
 
-To check a downloaded set (`SHA256SUMS.txt` in the release still lists the
-three toolchain archives, hence `--ignore-missing`):
+`SHA256SUMS.txt` in the release lists the archives that are in the release, one
+line per asset. To check a downloaded set, run this in the folder that holds
+the archives and `SHA256SUMS.txt`:
 
 ```bash
-shasum -a 256 --ignore-missing -c SHA256SUMS.txt
+shasum -a 256 -c SHA256SUMS.txt
 ```
 
-## Not covered here
+Add `--ignore-missing` when only some of the archives were downloaded.
 
-The builds still point at `static.realm.io`. Switching them to this mirror is a
-separate change.
+## Which builds use the mirror
+
+This file describes the mirrored files, not the builds. Which branches download
+from the release and which still download from `static.realm.io` is described
+in [`FORK.md`](../FORK.md#dependency-mirror) at the repository root.
