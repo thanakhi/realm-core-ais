@@ -7,8 +7,8 @@ CDN can go away at any time. This mirror keeps the files this fork depends on.
 The binaries are **not** stored in git. They are published as assets of the
 GitHub Release tagged `deps-mirror` on this repository, under the names in the
 `asset_name` column of [`MANIFEST.tsv`](MANIFEST.tsv), next to a
-`SHA256SUMS.txt`. The release is created only after the manifest has been
-reviewed, so the manifest can exist before the release does.
+`SHA256SUMS.txt`. Only rows whose `status` is `ok` are in the release; the
+Linux toolchains are not (see below).
 
 ## What is mirrored
 
@@ -17,13 +17,22 @@ reviewed, so the manifest can exist before the release does.
 | OpenSSL 3.3.1 | 14 | realm-core v20.x on Android / Linux / Windows (`OPENSSL_VERSION` in `dependencies.yml`, `tools/cmake/AcquireRealmDependency.cmake`) |
 | OpenSSL 3.2.0 | 14 | realm-core v14.11.0, same mechanism |
 | zlib 1.2.13 | 10 | realm-core v14.11.0 on Windows and on Linux with the Realm toolchain |
-| Linux toolchains v3 | 3 | `tools/cmake/*-linux-*.toolchain.cmake` via `linux.toolchain.base.cmake` |
+| Linux toolchains v3 (**not in the release**) | 3 | `tools/cmake/*-linux-*.toolchain.cmake` via `linux.toolchain.base.cmake` |
 | realm-dart 20.2.0 and 3.5.0 | 10 | the realm-dart `install` command (one archive per OS) |
 | realm-core v20.1.4 xcframework | 1 | realm-swift `scripts/download-core.sh` |
 
 OpenSSL and zlib cover every target the `AcquireRealmDependency.cmake` target
 map can request (Android, Linux, Windows, UWP), not only the ones in use today.
 zlib has no Android archive on the CDN; Android builds link the system libz.
+
+## Linux toolchains are not in the release
+
+The three `toolchains/v3/<triplet>.tar.zst` archives were removed from the
+release on 2026-12-23; this fork does not redistribute them. Their source is
+still `https://static.realm.io/toolchains/v3/<triplet>.tar.zst`, and
+`tools/cmake/linux.toolchain.base.cmake` is unchanged and keeps downloading
+from there. They are not on the realm-dart build path. The manifest keeps their
+size and sha256, so a copy obtained elsewhere can still be verified.
 
 ## Asset names
 
@@ -33,7 +42,7 @@ Release assets live in one flat namespace, so some files are renamed:
 |---|---|
 | `downloads/dependencies/<dep>/<ver>/<file>` | `<file>` (unchanged) |
 | `downloads/dart/<ver>/<os>.tar.gz` | `dart-<ver>-<os>.tar.gz` |
-| `toolchains/v3/<triplet>.tar.zst` | `toolchain-v3-<triplet>.tar.zst` |
+| `toolchains/v3/<triplet>.tar.zst` | `toolchain-v3-<triplet>.tar.zst` (manifest only, not in the release) |
 | `downloads/core/v20.1.4/cocoa/<file>` | `<file>` (unchanged) |
 
 ## MANIFEST.tsv
@@ -48,7 +57,7 @@ Tab-separated, one row per file:
 | `sha256` | SHA-256 of the downloaded file |
 | `source_last_modified` | `Last-Modified` header of the source |
 | `downloaded_utc` | when the download finished |
-| `status` | `ok`, or `dead:<HTTP code>` if the source could not be fetched |
+| `status` | `ok` = in the release; `dead:<HTTP code>` = the source could not be fetched; `removed-from-release:<date>:<decision id>` = downloaded and verified, then taken out of the release |
 | `origin` | `ticket` = requested explicitly, `cmake-target-map` = added because the cmake target map can request it |
 
 ## How the files were checked
@@ -58,10 +67,11 @@ Each file was downloaded with `curl`, compared against the source
 Nothing was extracted or executed. The MD5 of each toolchain archive matches
 the `_TOOLCHAIN_MD5` pinned in its `tools/cmake/*.toolchain.cmake` file.
 
-To check a downloaded set:
+To check a downloaded set (`SHA256SUMS.txt` in the release still lists the
+three toolchain archives, hence `--ignore-missing`):
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 ```
 
 ## Not covered here
