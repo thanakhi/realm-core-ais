@@ -1,3 +1,9 @@
+> [!NOTE]
+> **This is a fork of [realm/realm-core](https://github.com/realm/realm-core).** It is kept so that
+> [thanakhi/realm-dart-ais](https://github.com/thanakhi/realm-dart-ais) can be built without the upstream
+> repository and CDN. It is not a general-purpose distribution of Realm Core.
+> Branch and tag rules, the dependency mirror and the CI status are described in [FORK.md](FORK.md).
+
 <p align="right">
 <a href='https://github.com/realm/realm-core/releases'><img src='https://img.shields.io/github/v/release/realm/realm-core' alt='Latest Release' /></a>
 <a href='https://coveralls.io/github/realm/realm-core'><img src='https://coveralls.io/repos/github/realm/realm-core/badge.svg' alt='Coverage Status' /></a>
