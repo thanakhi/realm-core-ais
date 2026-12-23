@@ -20,6 +20,25 @@ function(realm_acquire_dependency dep_name dep_version out_dep_cmake)
     set(_target_platform_name_WindowsStore uwp-static)
     set(_target_platform_name_Linux linux-gnu)
 
+    # Prebuilt dependencies are downloaded from the `deps-mirror` release of this fork, not from the upstream CDN.
+    # The release is a flat list of assets. Names and SHA-256 values below are copied from mirror/MANIFEST.tsv
+    # at the `deps-mirror` tag. An archive without an entry here is not downloaded.
+    set(_mirror_url "https://github.com/thanakhi/realm-core-ais/releases/download/deps-mirror")
+    set(_mirror_sha256_openssl-3.3.1-arm-android.tar.gz f7ca33cda546c05ad9c258add4f98b6f8f9764d0883d868d93579b1bc2a80ac4)
+    set(_mirror_sha256_openssl-3.3.1-arm64-android.tar.gz 54e4581c4b123d7f04842a6cec3f153838e8a52c9b162b2a2233efd868247610)
+    set(_mirror_sha256_openssl-3.3.1-x64-android.tar.gz ff64787be7ee2e29fef1d8341ff543f6d8aaa291a8fc7c2e3849d82a8c2ae6fa)
+    set(_mirror_sha256_openssl-3.3.1-x86-android.tar.gz f03642845c924a4f4c5e934494b10e3658dbaab5874339a0fe37b661e80adce8)
+    set(_mirror_sha256_openssl-3.3.1-x64-linux-gnu.tar.gz d3ae3ec49534135a1085d93aec4899bace45b4a3d5fbb9138023176fa841cde2)
+    set(_mirror_sha256_openssl-3.3.1-arm64-linux-gnu.tar.gz 19fe00ce9e6c978279d623ff6a7ba0a5e4f063f9127f16fdbab7266d59747a08)
+    set(_mirror_sha256_openssl-3.3.1-x64-windows-static.tar.gz 93715792bd9963c375a135930ffa9c15d1bf710ebf3b5ba5149daf7d1abf29a3)
+    set(_mirror_sha256_openssl-3.3.1-arm64-windows-static.tar.gz b10c558763adf8379e724ce9b406009e5fcd8d6e9c03bb587e847d80e3a3159a)
+    set(_mirror_sha256_openssl-3.3.1-x86-windows-static.tar.gz 75d57831eed1a66c3140c8c28be15841172f08af74c869f6a3aa27a0360f93f6)
+    set(_mirror_sha256_openssl-3.3.1-x86-uwp-static.tar.gz ac04806da70212222b378238b0d449c30b9f79bbb62ae61a5bef711bbb286554)
+    set(_mirror_sha256_openssl-3.3.1-x64-uwp-static.tar.gz 7dda7c852555ddc042fdc2f815c9623914ee51f01e1b043d80b165d0fdb9e5e6)
+    set(_mirror_sha256_openssl-3.3.1-arm-uwp-static.tar.gz cf4dd153d9665ba7aa987b1ab7632986bc6fe0a00b6274c2c5ab78400bb81da1)
+    set(_mirror_sha256_openssl-3.3.1-arm64-uwp-static.tar.gz 2ebba70f45942d9626d403f110ce93ec6a18fc02a15e4144914dc6ee8e142588)
+    set(_mirror_sha256_openssl-3.3.1-arm-linux-gnu.tar.gz 26ef605f9498c11f1f5ff51880c7fa6fb90d4039018e1015fda7971af2f317da)
+
     if(ANDROID)
         set(_target_architecture ${CMAKE_ANDROID_ARCH_ABI})
     elseif(MSVC)
@@ -29,9 +48,14 @@ function(realm_acquire_dependency dep_name dep_version out_dep_cmake)
     endif()
 
     if(NOT EXISTS ${CMAKE_CURRENT_BINARY_DIR}/${dep_name}/include.cmake)
-        set(DEP_URL "https://static.realm.io/downloads/dependencies/${dep_name}/${dep_version}/${dep_name}-${dep_version}-${_target_architecture_${CMAKE_SYSTEM_NAME}_${_target_architecture}}-${_target_platform_name_${CMAKE_SYSTEM_NAME}}.tar.gz")
+        set(DEP_FILE "${dep_name}-${dep_version}-${_target_architecture_${CMAKE_SYSTEM_NAME}_${_target_architecture}}-${_target_platform_name_${CMAKE_SYSTEM_NAME}}.tar.gz")
+        if(NOT DEFINED _mirror_sha256_${DEP_FILE})
+            message(FATAL_ERROR "No SHA-256 is pinned for ${DEP_FILE} in AcquireRealmDependency.cmake. Refusing to download it unverified.")
+        endif()
+
+        set(DEP_URL "${_mirror_url}/${DEP_FILE}")
         message(STATUS "Getting ${DEP_URL}...")
-        file(DOWNLOAD "${DEP_URL}" "${CMAKE_CURRENT_BINARY_DIR}/${dep_name}/${dep_name}.tar.gz" STATUS download_status)
+        file(DOWNLOAD "${DEP_URL}" "${CMAKE_CURRENT_BINARY_DIR}/${dep_name}/${dep_name}.tar.gz" EXPECTED_HASH SHA256=${_mirror_sha256_${DEP_FILE}} STATUS download_status)
 
         list(GET download_status 0 status_code)
         if (NOT "${status_code}" STREQUAL "0")
