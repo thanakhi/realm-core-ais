@@ -20,9 +20,9 @@ It is not a general-purpose distribution of Realm Core:
 
 - No versions of the library are released here. The only release,
   `deps-mirror`, holds build inputs (see [Dependency mirror](#dependency-mirror)).
-- Fork commits are limited to what the purpose above needs: where the build
-  downloads its inputs from, and documentation. Features and fixes are not
-  developed here.
+- Fork commits are kept to the minimum the purpose above needs. So far that is
+  where the build downloads its inputs from, and documentation. New features
+  are not developed here.
 - The issue tracker is disabled.
 
 ## Branches
@@ -33,7 +33,7 @@ The default branch is `master`. The fork's documentation lives on `community`.
 |---|---|---|
 | `master` | A copy of upstream's `master`. It is not synchronized automatically and can be behind upstream. | None. |
 | `community` | Upstream's `community` branch, plus the fork's documentation: this file, the notice at the top of `README.md`, and [`mirror/`](mirror/). | Documentation only. Source and build files stay identical to upstream. |
-| `ais/<core version>`, for example [`ais/20.0.1`](https://github.com/thanakhi/realm-core-ais/tree/ais/20.0.1) | The upstream tag `v<core version>`, plus the fork commits that make this version download its prebuilt dependencies from the mirror. These are the branches the realm-dart-ais submodule is meant to pin. | Build files only, kept as small as possible. |
+| `ais/<core version>`, for example [`ais/20.0.1`](https://github.com/thanakhi/realm-core-ais/tree/ais/20.0.1) | The upstream tag `v<core version>`, plus the fork's commits for that version. So far these only make the version download its prebuilt dependencies from the mirror. These are the branches the realm-dart-ais submodule is meant to pin. | Kept as small as possible. Build files only so far. |
 | any other `ais/<name>` | A short-lived work branch. It is merged into one of the branches above through a pull request. | |
 
 Rules for every branch:
